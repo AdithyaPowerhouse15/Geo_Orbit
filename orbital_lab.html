@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBITAL LAB | Explore Space</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800&display=swap');
+:root{--bg:#070b16;--panel:#10192b;--blue:#53baff;--cyan:#50f0dc;--purple:#a88aff;--text:#eaf2ff;--muted:#8292ac;--border:rgba(130,170,220,.15)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(1px 1px at 10% 20%,white 100%,transparent),radial-gradient(1px 1px at 80% 30%,white 100%,transparent),radial-gradient(2px 2px at 40% 80%,white 100%,transparent),radial-gradient(1px 1px at 65% 65%,white 100%,transparent),radial-gradient(2px 2px at 90% 90%,white 100%,transparent);background-size:240px 240px;z-index:-1}
+header{height:76px;display:flex;justify-content:space-between;align-items:center;padding:0 6%;border-bottom:1px solid var(--border);background:rgba(7,11,22,.85);position:sticky;top:0;z-index:10;backdrop-filter:blur(15px)}
+.logo{font-family:'Orbitron',sans-serif;font-size:19px;font-weight:800;letter-spacing:2px}.logo span{color:var(--cyan)}
+.nav-status{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+.status-dot{height:8px;width:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+main{max-width:1250px;padding:40px 25px 70px;margin:auto}
+.hero{margin-bottom:30px}.eyebrow{color:var(--cyan);font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:3px;margin-bottom:12px}
+h1{font-family:'Orbitron',sans-serif;font-size:clamp(27px,4vw,43px);letter-spacing:-1px;margin-bottom:12px}
+.hero p{color:var(--muted);max-width:650px;line-height:1.7;font-size:14px}
+.dashboard{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}
+.panel{background:linear-gradient(145deg,rgba(21,31,52,.95),rgba(12,19,34,.95));border:1px solid var(--border);border-radius:15px;padding:22px;min-width:0}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.panel-heading h2{font-size:15px;font-weight:600}
+.tag{background:rgba(80,240,220,.1);color:var(--cyan);border:1px solid rgba(80,240,220,.2);padding:5px 10px;border-radius:20px;font-size:10px}
+.orbit-container{position:relative;height:360px;background:radial-gradient(circle at center,#182d4b 0%,#0a1426 50%,#080e1b 100%);border-radius:12px;overflow:hidden}
+#orbitCanvas{width:100%;height:100%;display:block}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:15px;font-size:11px;color:var(--muted)}
+.legend-item{display:flex;align-items:center;gap:7px}.legend-dot{width:8px;height:8px;border-radius:50%}
+.controls{display:flex;flex-direction:column;gap:22px}
+.control-group label{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:12px}
+.control-group label strong{color:var(--cyan);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--cyan);cursor:pointer}
+.range-labels{display:flex;justify-content:space-between;font-size:10px;color:#65738c;margin-top:5px}
+select{background:#0b1425;color:var(--text);border:1px solid var(--border);padding:12px;width:100%;border-radius:8px;outline:none;font-family:inherit}
+.button-row{display:flex;gap:10px}
+button{background:linear-gradient(110deg,#39b8ff,#55e6d6);color:#06101b;font-weight:700;border:0;padding:11px 17px;border-radius:8px;font-family:inherit;font-size:12px;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button.secondary{background:#202d44;color:var(--text);border:1px solid var(--border)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+.stat{padding:15px;background:rgba(5,12,25,.55);border:1px solid var(--border);border-radius:10px}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-bottom:9px}
+.stat strong{font-family:'Orbitron',sans-serif;font-size:19px;color:var(--cyan)}
+.stat span{display:block;color:#73839d;font-size:10px;margin-top:5px}
+.full-width{grid-column:1/-1}
+.lower-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px}
+.mission-list{display:grid;gap:10px}
+.mission{padding:14px;background:rgba(5,12,25,.55);border:1px solid var(--border);border-radius:9px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;transition:.2s}
+.mission:hover{border-color:var(--blue);background:rgba(83,186,255,.08)}
+.mission h3{font-size:13px;margin-bottom:4px}.mission p{font-size:10px;color:var(--muted)}.mission-arrow{color:var(--cyan);font-size:18px}
+.info-box{background:rgba(83,186,255,.07);border-left:3px solid var(--blue);padding:15px;border-radius:5px;margin-top:15px}
+.info-box h3{font-size:13px;margin-bottom:8px}.info-box p{font-size:12px;line-height:1.7;color:var(--muted)}
+.quiz-question{font-size:14px;line-height:1.6;margin-bottom:15px}.quiz-options{display:grid;gap:9px}
+.quiz-option{background:#111d31;color:var(--text);border:1px solid var(--border);text-align:left;padding:12px;font-weight:500}
+.quiz-option.correct{border-color:#50e6a4;background:rgba(80,230,164,.12)}
+.quiz-option.incorrect{border-color:#ff7272;background:rgba(255,114,114,.1)}
+#quizFeedback{font-size:12px;color:var(--cyan);margin-top:13px;min-height:18px}
+footer{text-align:center;padding:30px 15px;border-top:1px solid var(--border);color:#687993;font-size:11px;line-height:1.8}
+footer strong{color:var(--cyan)}
+@media(max-width:850px){.dashboard{grid-template-columns:1fr}.lower-grid{grid-template-columns:1fr}.full-width{grid-column:auto}}
+@media(max-width:500px){header{padding:0 18px}main{padding:25px 14px 45px}.orbit-container{height:290px}.panel{padding:16px}.stats-grid{grid-template-columns:1fr 1fr}.stat strong{font-size:15px}}
+</style>
+</head>
+<body>
+<header><div class="logo">ORBITAL<span>LAB</span></div><div class="nav-status"><div class="status-dot"></div>SYSTEM ONLINE</div></header>
+<main>
+<section class="hero"><div class="eyebrow">INTERACTIVE SPACE SCIENCE LAB</div><h1>Explore the mechanics of orbit.</h1><p>Experiment with orbital altitude, velocity and gravitational physics. Explore how satellites move around Earth through an interactive educational simulation.</p></section>
+<div class="dashboard">
+<section class="panel">
+<div class="panel-heading"><h2>01 / Orbital Visualization</h2><span class="tag">LIVE SIMULATION</span></div>
+<div class="orbit-container"><canvas id="orbitCanvas"></canvas></div>
+<div class="legend">
+<div class="legend-item"><div class="legend-dot" style="background:#398dff"></div>Earth</div>
+<div class="legend-item"><div class="legend-dot" style="background:#50f0dc"></div>Satellite</div>
+<div class="legend-item"><div class="legend-dot" style="background:#a88aff"></div>Orbital path</div>
+</div>
+<div class="button-row" style="margin-top:18px"><button id="pauseButton" onclick="toggleAnimation()">Pause Orbit</button><button class="secondary" onclick="resetSimulation()">Reset</button></div>
+</section>
+<section class="panel">
+<div class="panel-heading"><h2>02 / Mission Parameters</h2><span class="tag">ADJUSTABLE</span></div>
+<div class="controls">
+<div class="control-group"><label>Orbital altitude<strong id="altitudeValue">400 km</strong></label><input type="range" id="altitude" min="200" max="36000" step="100" value="400"><div class="range-labels"><span>200 km</span><span>36,000 km</span></div></div>
+<div class="control-group"><label>Animation speed<strong id="speedValue">1.0x</strong></label><input type="range" id="speed" min="0.2" max="5" step="0.1" value="1"><div class="range-labels"><span>0.2x</span><span>5.0x</span></div></div>
+<div class="control-group"><label>Mission presets</label><select id="preset"><option value="400">Low Earth Orbit (400 km)</option><option value="2000">Medium Earth Orbit (2,000 km)</option><option value="20200">Navigation Orbit (20,200 km)</option><option value="35786">Geostationary Orbit (35,786 km)</option></select></div>
+<div class="info-box"><h3>Mission Insight</h3><p id="missionInsight">At 400 km, the satellite operates in Low Earth Orbit. Its orbital motion is primarily governed by Earth's gravity.</p></div>
+</div>
+<div class="stats-grid">
+<div class="stat"><small>ORBITAL VELOCITY</small><strong id="velocity">7.67</strong><span>km/s</span></div>
+<div class="stat"><small>ORBITAL PERIOD</small><strong id="period">92.4</strong><span>minutes</span></div>
+<div class="stat"><small>GRAVITY</small><strong id="gravity">8.69</strong><span>m/s²</span></div>
+<div class="stat"><small>ORBITAL RADIUS</small><strong id="radius">6,771</strong><span>kilometres from Earth's centre</span></div>
+</div>
+</section>
+<section class="panel full-width"><div class="panel-heading"><h2>03 / Mission Explorer</h2><span class="tag">SPACE RESEARCH</span></div><div class="mission-list">
+<div class="mission" onclick="loadMission(400)"><div><h3>Low Earth Orbit</h3><p>Earth observation, research and crewed spaceflight.</p></div><div class="mission-arrow">→</div></div>
+<div class="mission" onclick="loadMission(20200)"><div><h3>Medium Earth Orbit</h3><p>Navigation satellites and global positioning systems.</p></div><div class="mission-arrow">→</div></div>
+<div class="mission" onclick="loadMission(35786)"><div><h3>Geostationary Orbit</h3><p>Communication, broadcasting and weather observation.</p></div><div class="mission-arrow">→</div></div>
+</div></section>
+<div class="lower-grid full-width">
+<section class="panel"><div class="panel-heading"><h2>04 / Physics Behind the Orbit</h2><span class="tag">LEARN</span></div>
+<div class="info-box"><h3>Circular Orbital Velocity</h3><p>The velocity required for an ideal circular orbit depends on Earth's gravitational parameter and the distance from its centre.</p></div>
+<div class="info-box"><h3>Kepler's Third Law</h3><p>The square of an orbital period is proportional to the cube of the semi-major axis of the orbit. Satellites farther away take longer to complete an orbit.</p></div>
+<div class="info-box"><h3>Gravitational Acceleration</h3><p>Gravity decreases with the square of the distance from Earth's centre. Even satellites in orbit experience Earth's gravitational attraction.</p></div>
+</section>
+<section class="panel"><div class="panel-heading"><h2>05 / Knowledge Check</h2><span class="tag">QUICK QUIZ</span></div>
+<p class="quiz-question" id="quizQuestion">Why does a satellite in a higher circular orbit generally have a lower orbital velocity?</p>
+<div class="quiz-options" id="quizOptions"></div><div id="quizFeedback"></div>
+<button class="secondary" style="margin-top:15px" onclick="nextQuestion()">Next Question →</button>
+</section>
+</div>
+</div>
+</main>
+<footer><strong>ORBITAL LAB</strong> — An interactive introduction to orbital mechanics.<br>Educational simulation using simplified two-body circular-orbit physics.<br>All orbital values are theoretical approximations, not operational flight data.</footer>
+<script>
+const EARTH_RADIUS=6371,MU=398600.4418;
+let altitude=400,animationSpeed=1,angle=0,animationRunning=true,lastFrame=0;
+const canvas=document.getElementById("orbitCanvas"),ctx=canvas.getContext("2d");
+const altitudeInput=document.getElementById("altitude"),speedInput=document.getElementById("speed");
+function resizeCanvas(){const rect=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=rect.width*dpr;canvas.height=rect.height*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+window.addEventListener("resize",resizeCanvas);resizeCanvas();
+function calculateOrbit(h){const r=EARTH_RADIUS+h,velocity=Math.sqrt(MU/r),period=2*Math.PI*Math.sqrt(Math.pow(r,3)/MU);return{radius:r,velocity,period:period/60,gravity:MU/(r*r)*1000}}
+function updateDashboard(){const o=calculateOrbit(altitude);document.getElementById("altitudeValue").textContent=altitude.toLocaleString()+" km";document.getElementById("speedValue").textContent=animationSpeed.toFixed(1)+"x";document.getElementById("velocity").textContent=o.velocity.toFixed(2);document.getElementById("period").textContent=o.period.toFixed(1);document.getElementById("gravity").textContent=o.gravity.toFixed(2);document.getElementById("radius").textContent=o.radius.toLocaleString("en-US",{maximumFractionDigits:0});updateInsight()}
+function updateInsight(){const el=document.getElementById("missionInsight");if(altitude<2000)el.textContent="This satellite is in Low Earth Orbit (LEO). This region is commonly used for Earth observation, scientific research and crewed missions.";else if(altitude<20000)el.textContent="The satellite is in an intermediate altitude region. Orbital periods increase as orbital altitude increases.";else if(altitude<30000)el.textContent="This is a Medium Earth Orbit region. Navigation satellite constellations commonly operate here.";else el.textContent="This altitude approaches geostationary orbit. A circular equatorial orbit at approximately 35,786 km has a period close to one sidereal day."}
+altitudeInput.addEventListener("input",function(){altitude=Number(this.value);document.getElementById("preset").value=["400","2000","20200","35786"].includes(String(altitude))?String(altitude):"";updateDashboard()});
+speedInput.addEventListener("input",function(){animationSpeed=Number(this.value);updateDashboard()});
+document.getElementById("preset").addEventListener("change",function(){if(!this.value)return;altitude=Number(this.value);altitudeInput.value=altitude;angle=0;updateDashboard()});
+function loadMission(value){altitude=value;altitudeInput.value=altitude;document.getElementById("preset").value=String(value);updateDashboard();document.querySelector(".dashboard").scrollIntoView({behavior:"smooth",block:"start"})}
+function toggleAnimation(){animationRunning=!animationRunning;document.getElementById("pauseButton").textContent=animationRunning?"Pause Orbit":"Resume Orbit"}
+function resetSimulation(){altitude=400;animationSpeed=1;angle=0;animationRunning=true;altitudeInput.value=400;speedInput.value=1;document.getElementById("preset").value="400";document.getElementById("pauseButton").textContent="Pause Orbit";updateDashboard()}
+function drawOrbit(timestamp=0){const width=canvas.clientWidth,height=canvas.clientHeight,cx=width/2,cy=height/2;ctx.clearRect(0,0,width,height);
+for(let i=0;i<45;i++){const x=(i*137.5)%width,y=(i*79.3)%height;ctx.fillStyle="rgba(210,230,255,.35)";ctx.beginPath();ctx.arc(x,y,1,0,Math.PI*2);ctx.fill()}
+const er=Math.min(width*.13,height*.17,52),orbitRadius=er+55+(altitude/36000)*115;
+ctx.beginPath();ctx.arc(cx,cy,orbitRadius,0,Math.PI*2);ctx.strokeStyle="rgba(168,138,255,.75)";ctx.lineWidth=1.5;ctx.setLineDash([5,6]);ctx.stroke();ctx.setLineDash([]);
+const glow=ctx.createRadialGradient(cx,cy,er*.5,cx,cy,er*2);glow.addColorStop(0,"rgba(40,130,255,.25)");glow.addColorStop(1,"rgba(40,130,255,0)");ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,er*2,0,Math.PI*2);ctx.fill();
+const eg=ctx.createRadialGradient(cx-er*.35,cy-er*.4,er*.1,cx,cy,er);eg.addColorStop(0,"#67bfff");eg.addColorStop(.55,"#2167b9");eg.addColorStop(1,"#102c63");ctx.fillStyle=eg;ctx.beginPath();ctx.arc(cx,cy,er,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="rgba(78,190,155,.7)";ctx.beginPath();ctx.ellipse(cx-er*.25,cy-er*.25,er*.28,er*.17,-.5,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(cx+er*.32,cy+er*.18,er*.18,er*.3,.4,0,Math.PI*2);ctx.fill();
+ctx.fillStyle="#fff";ctx.font="11px Space Grotesk";ctx.textAlign="center";ctx.fillText("EARTH",cx,cy+4);
+const sx=cx+orbitRadius*Math.cos(angle),sy=cy+orbitRadius*Math.sin(angle);
+ctx.beginPath();ctx.arc(cx,cy,orbitRadius,angle-.45,angle,false);ctx.strokeStyle="rgba(80,240,220,.6)";ctx.lineWidth=3;ctx.stroke();
+ctx.shadowBlur=18;ctx.shadowColor="#50f0dc";ctx.fillStyle="#50f0dc";ctx.beginPath();ctx.arc(sx,sy,5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+ctx.fillStyle="#fff";ctx.font="10px Space Grotesk";ctx.textAlign="left";ctx.fillText("SATELLITE",sx+10,sy-9);
+if(animationRunning&&lastFrame!==0){const delta=Math.min((timestamp-lastFrame)/1000,.05);angle+=delta*animationSpeed*.45;angle%=Math.PI*2}lastFrame=timestamp;requestAnimationFrame(drawOrbit)}
+const questions=[
+{question:"Why does a satellite in a higher circular orbit generally have a lower orbital velocity?",options:["A. Earth's gravity becomes stronger.","B. The gravitational force decreases with distance.","C. The satellite loses its mass."],correct:1,explanation:"Correct! Circular orbital velocity is proportional to 1/√r. A satellite farther from Earth needs a lower circular velocity."},
+{question:"Which law explains the relationship between orbital period and orbital radius?",options:["A. Newton's First Law","B. Kepler's Third Law","C. Ohm's Law"],correct:1,explanation:"Correct! Kepler's Third Law states that T² is proportional to a³."},
+{question:"What primarily provides the centripetal acceleration required for a satellite's circular orbit?",options:["A. Earth's gravitational force","B. Atmospheric pressure","C. Magnetic attraction"],correct:0,explanation:"Correct! Earth's gravitational attraction provides the centripetal acceleration."},
+{question:"What is special about a geostationary satellite?",options:["A. It does not experience gravity.","B. It travels faster than light.","C. Its orbital period matches Earth's rotation."],correct:2,explanation:"Correct! A geostationary satellite has an orbital period equal to one sidereal day and orbits above the equator."}
+];
+let questionIndex=0,quizAnswered=false;
+function displayQuestion(){const q=questions[questionIndex];quizAnswered=false;document.getElementById("quizQuestion").textContent=q.question;document.getElementById("quizFeedback").textContent="";const box=document.getElementById("quizOptions");box.innerHTML="";q.options.forEach((option,index)=>{const b=document.createElement("button");b.className="quiz-option";b.textContent=option;b.addEventListener("click",()=>answerQuiz(index));box.appendChild(b)})}
+function answerQuiz(selected){if(quizAnswered)return;quizAnswered=true;const q=questions[questionIndex],buttons=document.querySelectorAll(".quiz-option");buttons[q.correct].classList.add("correct");if(selected!==q.correct)buttons[selected].classList.add("incorrect");document.getElementById("quizFeedback").textContent=q.explanation}
+function nextQuestion(){questionIndex=(questionIndex+1)%questions.length;displayQuestion()}
+updateDashboard();displayQuestion();requestAnimationFrame(drawOrbit);
+</script>
+</body>
+</html>
